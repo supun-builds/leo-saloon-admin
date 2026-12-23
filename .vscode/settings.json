@@ -1,0 +1,7 @@
+{
+  "editor.inlineSuggest.enabled": true,
+  "editor.inlineSuggest.suppressSuggestions": false,
+  "github.copilot.editor.enableAutoCompletions": false,
+  "editor.suggest.preview": false,
+  "editor.acceptSuggestionOnCommitCharacter": false
+}

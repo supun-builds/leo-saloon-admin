@@ -19,14 +19,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import api from "@/lib/api";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Pencil } from "lucide-react";
+import DeleteProduct from "@/components/delete-product";
 
 
-export default function ProductsPage() {
+ function ProductsPage() {
   const [products, setProducts] = useState([]);
   
   const parameters = useSearchParams();
@@ -46,6 +48,8 @@ export default function ProductsPage() {
         },
       })
       .then((res) => {
+        console.log("Products API response:", res.data);
+        console.log("First product sample:", res.data.products?.[0]);
         setProducts(res.data.products);
         setPagination((prev) => ({
           ...prev,
@@ -176,6 +180,13 @@ export default function ProductsPage() {
                   <TableCell className="px-5 py-4 text-gray-600 dark:text-gray-300">
                     {item.model}
                   </TableCell>
+                  <TableCell>
+                    <div className="gap-5 flex">
+                      <Link href={"/dashboard/products/edit-product?productId="+item.id}><Pencil /></Link>
+                       <DeleteProduct product={item}/> 
+                    </div>
+                  </TableCell>
+                
 
                   <TableCell className="px-5 py-4">
                   </TableCell>
@@ -245,4 +256,11 @@ export default function ProductsPage() {
 
     </div>
   );
+}
+export default function ProductsPageWrapper(){
+  return(
+    <Suspense fallback={<h1>Loading........</h1>}>
+    <ProductsPage/>
+    </Suspense>
+  )
 }

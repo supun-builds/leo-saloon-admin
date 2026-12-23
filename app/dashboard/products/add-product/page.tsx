@@ -1,21 +1,23 @@
 "use client";
 
+import MultipleMediaInput from "@/components/multiple-media-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import api from "@/lib/api";
+import { uploadMultipleMedia } from "@/lib/uploadMultipleMedia";
+import { MediaInput } from "@/types/media-type";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 export default function AddProduct() {
- 
-  const[isLoading,setIsLoading]=useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [sku, setSKU] = useState("");
   const [name, setName] = useState("");
-  const [altNames, setAltNames] = useState([]);
+  const [altNames, setAltNames] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [stock, setStock] = useState("0");
   const [status, setStatus] = useState("ACTIVE");
@@ -23,44 +25,36 @@ export default function AddProduct() {
   const [compareAtPrice, setCompareAtPrice] = useState("0");
   const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
-
-  const [media, setMedia] = useState([
-    {
-      url: "https://example.com/images/s26-ultra-front.jpg",
-      type: "IMAGE",
-    },
-    {
-      url: "https://example.com/video/s26-ultra-review.mp4",
-      type: "VIDEO",
-    },
-  ]);
+  const [media, setMedia] = useState<MediaInput[]>([]);
 
   async function addProduct() {
-
     setIsLoading(true);
     try {
-      const stockInNumber = parseInt(stock);
-      const priceInNumber = parseFloat(price);
-      const compareAtPriceInNumber = parseFloat(compareAtPrice);
-
+      const mediaIds=await uploadMultipleMedia(media)
       const productData = {
-        sku: sku,
-        name: name,
-        altNames: altNames,
-        description: description,
-        stock: stockInNumber,
-        status: status,
-        price: priceInNumber,
-        compareAt: compareAtPriceInNumber > 0 ? compareAtPriceInNumber : undefined,
+        sku,
+        name,
+        altNames,
+        description,
+        stock: parseInt(stock),
+        status,
+        price: parseFloat(price),
+        compareAt: parseFloat(compareAtPrice) > 0 ? parseFloat(compareAtPrice) : undefined,
         brand: brand || undefined,
         model: model || undefined,
-        media: media,
+        mediaIds:mediaIds,
+        
       };
-      await api.post("/api/products", productData);
+
+      console.log("📦 Submitting product:", productData);
+      const res = await api.post("/api/products", productData);
+      console.log("✅ API response:", res.data);
+
       toast.success("Product Added Successfully");
-      router.push("/dashboard/products")
+      router.push("/dashboard/products");
     } catch (error) {
-      toast.error("Cant Add product");
+      console.error("❌ Add product error:", error);
+      toast.error("Can't add product");
     }
     setIsLoading(false);
   }
@@ -87,12 +81,8 @@ export default function AddProduct() {
             onClick={addProduct}
             disabled={isLoading}
           >
-          {
-            isLoading&&<Spinner/>
-          }
-          {
-            isLoading?"Saving Product":"Save Product"
-          }
+            {isLoading && <Spinner />}
+            {isLoading ? "Saving Product" : "Save Product"}
           </Button>
         </div>
       </div>
@@ -127,8 +117,12 @@ export default function AddProduct() {
             <Input
               id="altNames"
               placeholder="Hair dryer, Hair blower"
-              
-             
+              value={altNames.join(", ")}
+              onChange={(e) =>
+                setAltNames(
+                  e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
+                )
+              }
             />
           </div>
 
@@ -145,6 +139,8 @@ export default function AddProduct() {
           </div>
         </div>
       </div>
+      
+      
 
       {/* Inventory & Pricing */}
       <div className="p-6 bg-white dark:bg-gray-950 rounded-xl border shadow-sm space-y-5">
@@ -196,6 +192,19 @@ export default function AddProduct() {
               value={compareAtPrice}
               onChange={(e) => setCompareAtPrice(e.target.value)}
             />
+          </div>
+        </div>
+      </div>
+
+      {/* Images And Videos*/}
+      <div className="p-6 bg-white dark:bg-gray-950 rounded-xl border shadow-sm space-y-5">
+        <h2 className="text-lg font-semibold">Images and Videos</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="space-y-2">
+            <Label htmlFor="media">Upload Images And Videos</Label>
+             <MultipleMediaInput files={media} setFiles={setMedia} />   
+            
           </div>
         </div>
       </div>

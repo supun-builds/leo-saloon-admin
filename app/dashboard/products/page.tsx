@@ -28,8 +28,20 @@ import { Pencil } from "lucide-react";
 import DeleteProduct from "@/components/delete-product";
 
 
+type Product = {
+  id: string;
+  sku: string;
+  name: string;
+  stock: number;
+  status: string;
+  price: number;
+  compareAt: number | null;
+  brand: string | null;
+  model: string | null;
+};
+
  function ProductsPage() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
   
   const parameters = useSearchParams();
   const[pagination,setPagination]=useState({
@@ -150,6 +162,7 @@ import DeleteProduct from "@/components/delete-product";
                   <TableCell className="px-5 py-4 font-medium text-gray-700 dark:text-gray-200">
                     {item.sku}
                   </TableCell>
+                  
 
                   <TableCell className="px-5 py-4 font-medium text-gray-900 dark:text-white">
                     {item.name}

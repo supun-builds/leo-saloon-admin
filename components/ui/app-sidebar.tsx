@@ -61,7 +61,7 @@ const catalog: NavigationItem[] = [
   },
   {
     label: "Services",
-    href: "/dashboard/services",
+    href: "/dashboard/services?pageNumber=1&pageSize=10",
     icon: Scissors,
   },
 ];
